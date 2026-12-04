@@ -11,70 +11,167 @@
       --bg: #10172a;
       --panel: #1a2440;
       --ink: #f6f7ff;
-      --muted: #aeb9d5;
+      --muted: #b8c2dc;
       --accent: #9cf3d5;
     }
+
     * { box-sizing: border-box; }
+
     body {
       margin: 0;
       min-height: 100vh;
-      padding: max(18px, env(safe-area-inset-top)) 16px
-               max(20px, env(safe-area-inset-bottom));
+      padding: max(16px, env(safe-area-inset-top)) 14px
+               max(18px, env(safe-area-inset-bottom));
       background: radial-gradient(ellipse at top, #26365d, var(--bg) 58%);
       color: var(--ink);
       font: 16px/1.4 system-ui, sans-serif;
     }
+
     main { width: min(100%, 520px); margin: 0 auto; }
-    header { display: flex; justify-content: space-between; align-items: center; gap: 12px; }
-    h1 { margin: 0; font-size: clamp(1.5rem, 7vw, 2rem); letter-spacing: .04em; }
-    .subtitle { color: var(--muted); margin: 4px 0 18px; font-size: .9rem; }
-    .stats { display: flex; gap: 10px; margin-bottom: 12px; }
-    .stat {
-      flex: 1; padding: 10px 12px; border-radius: 14px;
-      background: #ffffff0d; border: 1px solid #ffffff18;
+
+    header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
     }
-    .stat span { display: block; color: var(--muted); font-size: .72rem; }
-    .stat strong { font-size: 1.2rem; }
-    button {
-      color: var(--ink); border: 1px solid #ffffff26; background: var(--panel);
-      border-radius: 12px; padding: 10px 14px; font: inherit; font-weight: 700;
-      cursor: pointer; touch-action: manipulation;
+
+    h1 { margin: 0; font-size: clamp(1.5rem, 7vw, 2rem); }
+    .subtitle { margin: 3px 0 14px; color: var(--muted); font-size: .88rem; }
+
+    button, select {
+      font: inherit;
+      color: var(--ink);
+      background: var(--panel);
+      border: 1px solid #ffffff30;
+      border-radius: 12px;
+      padding: 9px 12px;
     }
+
+    button { font-weight: 700; cursor: pointer; touch-action: manipulation; }
     button:active { transform: scale(.98); }
-    #newGame { background: var(--accent); color: #10251f; border: 0; }
-    #message {
-      min-height: 1.5em; margin: 10px 2px; color: var(--accent);
-      text-align: center; font-size: .92rem;
+
+    #newGame {
+      border: 0;
+      color: #10251f;
+      background: var(--accent);
     }
+
+    .controls {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 10px;
+      color: var(--muted);
+      font-size: .88rem;
+    }
+
+    select { padding: 7px 30px 7px 10px; }
+
+    .stats { display: flex; gap: 8px; margin-bottom: 10px; }
+
+    .stat {
+      flex: 1;
+      min-width: 0;
+      padding: 8px 10px;
+      border-radius: 13px;
+      background: #ffffff0d;
+      border: 1px solid #ffffff18;
+    }
+
+    .stat span { display: block; color: var(--muted); font-size: .7rem; }
+    .stat strong { font-size: 1.05rem; }
+
+    #message {
+      min-height: 2.8em;
+      display: grid;
+      place-items: center;
+      padding: 4px 6px;
+      color: var(--accent);
+      text-align: center;
+      font-size: .9rem;
+    }
+
     #board {
-      display: grid; grid-template-columns: repeat(8, 1fr); gap: 5px;
-      padding: 9px; background: #080d1acc; border: 1px solid #ffffff20;
-      border-radius: 18px; box-shadow: 0 18px 55px #0006;
+      display: grid;
+      grid-template-columns: repeat(8, 1fr);
+      gap: 5px;
+      padding: 9px;
+      background: #080d1acc;
+      border: 1px solid #ffffff20;
+      border-radius: 18px;
+      box-shadow: 0 18px 55px #0006;
       touch-action: manipulation;
     }
+
     .tile {
-      aspect-ratio: 1; min-width: 0; border: 2px solid #ffffff22;
-      border-radius: 50%; padding: 0; position: relative;
-      box-shadow: inset 0 3px 5px #ffffff35, inset 0 -5px 8px #0003, 0 2px 4px #0004;
-      transition: transform .12s, filter .12s, opacity .12s;
+      position: relative;
+      display: grid;
+      place-items: center;
+      aspect-ratio: 1;
+      min-width: 0;
+      padding: 0;
+      overflow: hidden;
+      border: 2px solid #ffffff9a;
+      border-radius: 50%;
+      color: #10121a;
+      font-size: clamp(1rem, 5.7vw, 1.8rem);
+      font-weight: 1000;
+      line-height: 1;
+      text-shadow: 0 1px 0 #fff8;
+      box-shadow: inset 0 3px 5px #ffffff55, inset 0 -5px 8px #0004, 0 2px 4px #0004;
+      transition: transform .12s, filter .12s;
     }
-    .tile::after {
-      content: ""; position: absolute; width: 24%; height: 24%;
-      top: 19%; left: 21%; border-radius: 50%; background: #ffffff9c;
-      filter: blur(1px);
-    }
+
     .tile.selected {
-      outline: 3px solid white; outline-offset: 1px; transform: scale(.9);
+      outline: 3px solid white;
+      outline-offset: 1px;
+      transform: scale(.88);
       filter: brightness(1.2);
     }
+
     .tile.empty { visibility: hidden; pointer-events: none; }
-    .help {
-      color: var(--muted); font-size: .84rem; margin: 14px 2px 0;
+
+    .legend {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 5px;
+      margin: 12px 0;
+      color: var(--muted);
+      font-size: .72rem;
       text-align: center;
     }
+
+    .legend-item { display: grid; justify-items: center; gap: 3px; }
+    .legend-mark {
+      display: grid;
+      place-items: center;
+      width: 26px;
+      height: 26px;
+      border: 2px solid #ffffffa0;
+      border-radius: 50%;
+      color: #10121a;
+      font-size: 17px;
+      font-weight: 1000;
+      text-shadow: 0 1px 0 #fff8;
+    }
+
+    .instructions {
+      margin: 10px 2px 0;
+      color: var(--muted);
+      font-size: .82rem;
+      text-align: center;
+    }
+
     @media (max-width: 360px) {
       #board { gap: 3px; padding: 6px; }
-      .stats { gap: 6px; }
+      .stats { gap: 5px; }
+      .stat { padding: 7px; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { transition: none !important; }
     }
   </style>
 </head>
@@ -83,82 +180,137 @@
   <header>
     <div>
       <h1>Color Current</h1>
-      <div class="subtitle">A little color-matching puzzle</div>
+      <p class="subtitle">A Swirl-inspired tile puzzle</p>
     </div>
     <button id="newGame" type="button">New game</button>
   </header>
 
+  <div class="controls">
+    <label for="mode">Mode</label>
+    <select id="mode">
+      <option value="practice">Practice</option>
+      <option value="level">Level challenge</option>
+    </select>
+  </div>
+
   <section class="stats" aria-label="Game stats">
     <div class="stat"><span>Score</span><strong id="score">0</strong></div>
     <div class="stat"><span>Tiles left</span><strong id="left">0</strong></div>
-    <div class="stat"><span>Best combo</span><strong id="best">0</strong></div>
+    <div class="stat"><span>Moves left</span><strong id="moves">—</strong></div>
+    <div class="stat"><span>Best group</span><strong id="best">0</strong></div>
   </section>
 
   <div id="message" aria-live="polite">Tap a group to preview it.</div>
   <div id="board" role="grid" aria-label="Puzzle board"></div>
-  <p class="help">Tap once to preview a connected group; tap it again to clear. Lone tiles cost points.</p>
+
+  <div class="legend" aria-label="Tile key">
+    <div class="legend-item"><span class="legend-mark" style="background:#ff7777">●</span><span>Circle</span></div>
+    <div class="legend-item"><span class="legend-mark" style="background:#ffd166">▲</span><span>Triangle</span></div>
+    <div class="legend-item"><span class="legend-mark" style="background:#48d7bd">■</span><span>Square</span></div>
+    <div class="legend-item"><span class="legend-mark" style="background:#6c9eff">✚</span><span>Cross</span></div>
+    <div class="legend-item"><span class="legend-mark" style="background:#c58bff">◆</span><span>Diamond</span></div>
+  </div>
+
+  <p class="instructions">
+    Tap a connected group to preview it, then tap it again to clear.
+    Matching uses the symbol as well as the color. A single tile costs 100 points.
+    Clear the board for a score bonus.
+  </p>
 </main>
 
 <script>
 (() => {
   "use strict";
 
-  const ROWS = 10, COLS = 8;
-  const COLORS = ["#ff6b6b", "#ffd166", "#48d7bd", "#6c9eff", "#c58bff"];
+  const ROWS = 10;
+  const COLS = 8;
+  const LEVEL_MOVES = 18;
+  const LEVEL_TARGET = 1200;
+
+  const TILES = [
+    { name: "circle",   symbol: "●", color: "#ff7777" },
+    { name: "triangle", symbol: "▲", color: "#ffd166" },
+    { name: "square",   symbol: "■", color: "#48d7bd" },
+    { name: "cross",    symbol: "✚", color: "#6c9eff" },
+    { name: "diamond",  symbol: "◆", color: "#c58bff" }
+  ];
+
   const boardEl = document.querySelector("#board");
   const scoreEl = document.querySelector("#score");
   const leftEl = document.querySelector("#left");
+  const movesEl = document.querySelector("#moves");
   const bestEl = document.querySelector("#best");
   const messageEl = document.querySelector("#message");
+  const modeEl = document.querySelector("#mode");
 
   let board = [];
   let selected = [];
   let score = 0;
   let best = 0;
+  let moves = LEVEL_MOVES;
   let gameOver = false;
 
   function newGame() {
     board = Array.from({ length: ROWS }, () =>
-      Array.from({ length: COLS }, () => Math.floor(Math.random() * COLORS.length))
+      Array.from({ length: COLS }, () => Math.floor(Math.random() * TILES.length))
     );
     selected = [];
     score = 0;
     best = 0;
+    moves = LEVEL_MOVES;
     gameOver = false;
-    messageEl.textContent = "Tap a group to preview it.";
+    messageEl.textContent = modeEl.value === "level"
+      ? `Level challenge: reach ${LEVEL_TARGET} points within ${LEVEL_MOVES} moves.`
+      : "Tap a group to preview it.";
     render();
+  }
+
+  function countTiles() {
+    return board.reduce((sum, row) =>
+      sum + row.filter(tile => tile !== null).length, 0);
   }
 
   function groupAt(startRow, startCol) {
     const color = board[startRow]?.[startCol];
-    if (color == null) return [];
-    const seen = new Set([`${startRow},${startCol}`]);
+    if (color === null || color === undefined) return [];
+
     const stack = [[startRow, startCol]];
+    const seen = new Set([`${startRow},${startCol}`]);
     const group = [];
 
     while (stack.length) {
-      const [r, c] = stack.pop();
-      group.push([r, c]);
-      for (const [nr, nc] of [[r-1,c], [r+1,c], [r,c-1], [r,c+1]]) {
-        const key = `${nr},${nc}`;
-        if (nr >= 0 && nr < ROWS && nc >= 0 && nc < COLS &&
-            board[nr][nc] === color && !seen.has(key)) {
+      const [row, col] = stack.pop();
+      group.push([row, col]);
+
+      for (const [nextRow, nextCol] of [
+        [row - 1, col], [row + 1, col], [row, col - 1], [row, col + 1]
+      ]) {
+        const key = `${nextRow},${nextCol}`;
+        if (
+          nextRow >= 0 && nextRow < ROWS &&
+          nextCol >= 0 && nextCol < COLS &&
+          board[nextRow][nextCol] === color &&
+          !seen.has(key)
+        ) {
           seen.add(key);
-          stack.push([nr, nc]);
+          stack.push([nextRow, nextCol]);
         }
       }
     }
     return group;
   }
 
-  function choose(r, c) {
-    if (gameOver || board[r][c] == null) return;
+  function sameGroup(a, b) {
+    return a.length === b.length &&
+      a.every(([r, c]) => b.some(([otherR, otherC]) => r === otherR && c === otherC));
+  }
 
-    const group = groupAt(r, c);
-    const sameSelection = selected.length === group.length &&
-      group.every(([gr, gc]) => selected.some(([sr, sc]) => sr === gr && sc === gc));
+  function choose(row, col) {
+    if (gameOver || board[row][col] === null) return;
 
-    if (sameSelection) {
+    const group = groupAt(row, col);
+
+    if (sameGroup(selected, group)) {
       clearGroup(group);
       return;
     }
@@ -166,86 +318,118 @@
     selected = group;
     const points = group.length === 1 ? -100 : group.length * group.length * 10;
     messageEl.textContent = group.length === 1
-      ? "Lone tile: clearing it costs 100 points. Tap again to confirm."
-      : `${group.length} connected tiles · ${points} points. Tap again to clear.`;
+      ? "Single tile: −100 points. Tap again to confirm."
+      : `${group.length} connected tiles · ${points} base points. Tap again to clear.`;
     render();
   }
 
   function clearGroup(group) {
     const size = group.length;
-    for (const [r, c] of group) board[r][c] = null;
+    const touchedColumns = new Set(group.map(([, col]) => col));
 
-    score += size === 1 ? -100 : size * size * 10;
-    best = Math.max(best, size);
-    selected = [];
+    for (const [row, col] of group) board[row][col] = null;
 
-    // Let tiles fall within each column, then pack nonempty columns left.
-    for (let c = 0; c < COLS; c++) {
-      const remaining = board.map(row => row[c]).filter(v => v != null);
-      const emptyCount = ROWS - remaining.length;
-      for (let r = 0; r < ROWS; r++) {
-        board[r][c] = r < emptyCount ? null : remaining[r - emptyCount];
+    if (size === 1) {
+      score -= 100;
+    } else {
+      // This prototype uses a simple group-size score, plus a small
+      // bonus for clearing tiles across multiple columns.
+      score += size * size * 10;
+      if (touchedColumns.size > 1) {
+        score += (touchedColumns.size - 1) * 25;
       }
     }
+
+    best = Math.max(best, size);
+    moves--;
+    selected = [];
+
+    // Drop tiles toward the bottom of each column.
+    for (let col = 0; col < COLS; col++) {
+      const remaining = board.map(row => row[col]).filter(tile => tile !== null);
+      const emptyCount = ROWS - remaining.length;
+      for (let row = 0; row < ROWS; row++) {
+        board[row][col] = row < emptyCount ? null : remaining[row - emptyCount];
+      }
+    }
+
+    // Pack nonempty columns toward the left.
     const columns = [];
-    for (let c = 0; c < COLS; c++) {
-      const column = board.map(row => row[c]);
-      if (column.some(v => v != null)) columns.push(column);
+    for (let col = 0; col < COLS; col++) {
+      const column = board.map(row => row[col]);
+      if (column.some(tile => tile !== null)) columns.push(column);
     }
     while (columns.length < COLS) columns.push(Array(ROWS).fill(null));
-    board = Array.from({ length: ROWS }, (_, r) =>
-      Array.from({ length: COLS }, (_, c) => columns[c][r])
+
+    board = Array.from({ length: ROWS }, (_, row) =>
+      Array.from({ length: COLS }, (_, col) => columns[col][row])
     );
 
     const left = countTiles();
+
     if (left === 0) {
+      score = Math.max(0, score) * 2;
       gameOver = true;
-      if (score >= 0) score *= 2;
-      messageEl.textContent = `Board cleared! Final score: ${score}. Start a new game?`;
+      messageEl.textContent = `Board cleared! Your score, including the clear-board bonus: ${score}.`;
+    } else if (modeEl.value === "level" && score >= LEVEL_TARGET) {
+      gameOver = true;
+      messageEl.textContent = `Level challenge complete! You reached ${score} points.`;
+    } else if (modeEl.value === "level" && moves <= 0) {
+      gameOver = true;
+      messageEl.textContent = `No moves left. Score: ${score}; target: ${LEVEL_TARGET}.`;
     } else {
       messageEl.textContent = size === 1
-        ? "Single cleared: −100 points."
-        : `Nice! ${size} tiles cleared.`;
+        ? "Single tile cleared: −100 points."
+        : `${size} tiles cleared. Keep looking for a larger group.`;
     }
-    render();
-  }
 
-  function countTiles() {
-    return board.reduce((sum, row) =>
-      sum + row.filter(v => v != null).length, 0);
+    render();
   }
 
   function render() {
     boardEl.replaceChildren();
-    const selectedKeys = new Set(selected.map(([r, c]) => `${r},${c}`));
+    const selectedCells = new Set(selected.map(([r, c]) => `${r},${c}`));
 
-    for (let r = 0; r < ROWS; r++) {
-      for (let c = 0; c < COLS; c++) {
-        const tile = document.createElement("button");
-        tile.type = "button";
-        tile.className = "tile";
-        tile.setAttribute("role", "gridcell");
+    for (let row = 0; row < ROWS; row++) {
+      for (let col = 0; col < COLS; col++) {
+        const tileButton = document.createElement("button");
+        tileButton.type = "button";
+        tileButton.className = "tile";
+        tileButton.setAttribute("role", "gridcell");
 
-        const color = board[r][c];
-        if (color == null) {
-          tile.classList.add("empty");
-          tile.disabled = true;
-          tile.setAttribute("aria-label", "Empty space");
+        const value = board[row][col];
+
+        if (value === null) {
+          tileButton.classList.add("empty");
+          tileButton.disabled = true;
+          tileButton.setAttribute("aria-label", "Empty space");
         } else {
-          tile.style.background = COLORS[color];
-          tile.setAttribute("aria-label", `Row ${r + 1}, column ${c + 1}, color ${color + 1}`);
-          if (selectedKeys.has(`${r},${c}`)) tile.classList.add("selected");
-          tile.addEventListener("click", () => choose(r, c));
+          const tile = TILES[value];
+          tileButton.style.backgroundColor = tile.color;
+          tileButton.textContent = tile.symbol;
+          tileButton.setAttribute(
+            "aria-label",
+            `Row ${row + 1}, column ${col + 1}: ${tile.name}`
+          );
+
+          if (selectedCells.has(`${row},${col}`)) {
+            tileButton.classList.add("selected");
+          }
+          tileButton.addEventListener("click", () => choose(row, col));
         }
-        boardEl.append(tile);
+
+        boardEl.append(tileButton);
       }
     }
+
     scoreEl.textContent = score;
     leftEl.textContent = countTiles();
+    movesEl.textContent = modeEl.value === "level" ? moves : "—";
     bestEl.textContent = best;
   }
 
   document.querySelector("#newGame").addEventListener("click", newGame);
+  modeEl.addEventListener("change", newGame);
   newGame();
 })();
 </script>
