@@ -1,0 +1,253 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#10172a">
+  <title>Color Current</title>
+  <style>
+    :root {
+      color-scheme: dark;
+      --bg: #10172a;
+      --panel: #1a2440;
+      --ink: #f6f7ff;
+      --muted: #aeb9d5;
+      --accent: #9cf3d5;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      padding: max(18px, env(safe-area-inset-top)) 16px
+               max(20px, env(safe-area-inset-bottom));
+      background: radial-gradient(ellipse at top, #26365d, var(--bg) 58%);
+      color: var(--ink);
+      font: 16px/1.4 system-ui, sans-serif;
+    }
+    main { width: min(100%, 520px); margin: 0 auto; }
+    header { display: flex; justify-content: space-between; align-items: center; gap: 12px; }
+    h1 { margin: 0; font-size: clamp(1.5rem, 7vw, 2rem); letter-spacing: .04em; }
+    .subtitle { color: var(--muted); margin: 4px 0 18px; font-size: .9rem; }
+    .stats { display: flex; gap: 10px; margin-bottom: 12px; }
+    .stat {
+      flex: 1; padding: 10px 12px; border-radius: 14px;
+      background: #ffffff0d; border: 1px solid #ffffff18;
+    }
+    .stat span { display: block; color: var(--muted); font-size: .72rem; }
+    .stat strong { font-size: 1.2rem; }
+    button {
+      color: var(--ink); border: 1px solid #ffffff26; background: var(--panel);
+      border-radius: 12px; padding: 10px 14px; font: inherit; font-weight: 700;
+      cursor: pointer; touch-action: manipulation;
+    }
+    button:active { transform: scale(.98); }
+    #newGame { background: var(--accent); color: #10251f; border: 0; }
+    #message {
+      min-height: 1.5em; margin: 10px 2px; color: var(--accent);
+      text-align: center; font-size: .92rem;
+    }
+    #board {
+      display: grid; grid-template-columns: repeat(8, 1fr); gap: 5px;
+      padding: 9px; background: #080d1acc; border: 1px solid #ffffff20;
+      border-radius: 18px; box-shadow: 0 18px 55px #0006;
+      touch-action: manipulation;
+    }
+    .tile {
+      aspect-ratio: 1; min-width: 0; border: 2px solid #ffffff22;
+      border-radius: 50%; padding: 0; position: relative;
+      box-shadow: inset 0 3px 5px #ffffff35, inset 0 -5px 8px #0003, 0 2px 4px #0004;
+      transition: transform .12s, filter .12s, opacity .12s;
+    }
+    .tile::after {
+      content: ""; position: absolute; width: 24%; height: 24%;
+      top: 19%; left: 21%; border-radius: 50%; background: #ffffff9c;
+      filter: blur(1px);
+    }
+    .tile.selected {
+      outline: 3px solid white; outline-offset: 1px; transform: scale(.9);
+      filter: brightness(1.2);
+    }
+    .tile.empty { visibility: hidden; pointer-events: none; }
+    .help {
+      color: var(--muted); font-size: .84rem; margin: 14px 2px 0;
+      text-align: center;
+    }
+    @media (max-width: 360px) {
+      #board { gap: 3px; padding: 6px; }
+      .stats { gap: 6px; }
+    }
+  </style>
+</head>
+<body>
+<main>
+  <header>
+    <div>
+      <h1>Color Current</h1>
+      <div class="subtitle">A little color-matching puzzle</div>
+    </div>
+    <button id="newGame" type="button">New game</button>
+  </header>
+
+  <section class="stats" aria-label="Game stats">
+    <div class="stat"><span>Score</span><strong id="score">0</strong></div>
+    <div class="stat"><span>Tiles left</span><strong id="left">0</strong></div>
+    <div class="stat"><span>Best combo</span><strong id="best">0</strong></div>
+  </section>
+
+  <div id="message" aria-live="polite">Tap a group to preview it.</div>
+  <div id="board" role="grid" aria-label="Puzzle board"></div>
+  <p class="help">Tap once to preview a connected group; tap it again to clear. Lone tiles cost points.</p>
+</main>
+
+<script>
+(() => {
+  "use strict";
+
+  const ROWS = 10, COLS = 8;
+  const COLORS = ["#ff6b6b", "#ffd166", "#48d7bd", "#6c9eff", "#c58bff"];
+  const boardEl = document.querySelector("#board");
+  const scoreEl = document.querySelector("#score");
+  const leftEl = document.querySelector("#left");
+  const bestEl = document.querySelector("#best");
+  const messageEl = document.querySelector("#message");
+
+  let board = [];
+  let selected = [];
+  let score = 0;
+  let best = 0;
+  let gameOver = false;
+
+  function newGame() {
+    board = Array.from({ length: ROWS }, () =>
+      Array.from({ length: COLS }, () => Math.floor(Math.random() * COLORS.length))
+    );
+    selected = [];
+    score = 0;
+    best = 0;
+    gameOver = false;
+    messageEl.textContent = "Tap a group to preview it.";
+    render();
+  }
+
+  function groupAt(startRow, startCol) {
+    const color = board[startRow]?.[startCol];
+    if (color == null) return [];
+    const seen = new Set([`${startRow},${startCol}`]);
+    const stack = [[startRow, startCol]];
+    const group = [];
+
+    while (stack.length) {
+      const [r, c] = stack.pop();
+      group.push([r, c]);
+      for (const [nr, nc] of [[r-1,c], [r+1,c], [r,c-1], [r,c+1]]) {
+        const key = `${nr},${nc}`;
+        if (nr >= 0 && nr < ROWS && nc >= 0 && nc < COLS &&
+            board[nr][nc] === color && !seen.has(key)) {
+          seen.add(key);
+          stack.push([nr, nc]);
+        }
+      }
+    }
+    return group;
+  }
+
+  function choose(r, c) {
+    if (gameOver || board[r][c] == null) return;
+
+    const group = groupAt(r, c);
+    const sameSelection = selected.length === group.length &&
+      group.every(([gr, gc]) => selected.some(([sr, sc]) => sr === gr && sc === gc));
+
+    if (sameSelection) {
+      clearGroup(group);
+      return;
+    }
+
+    selected = group;
+    const points = group.length === 1 ? -100 : group.length * group.length * 10;
+    messageEl.textContent = group.length === 1
+      ? "Lone tile: clearing it costs 100 points. Tap again to confirm."
+      : `${group.length} connected tiles · ${points} points. Tap again to clear.`;
+    render();
+  }
+
+  function clearGroup(group) {
+    const size = group.length;
+    for (const [r, c] of group) board[r][c] = null;
+
+    score += size === 1 ? -100 : size * size * 10;
+    best = Math.max(best, size);
+    selected = [];
+
+    // Let tiles fall within each column, then pack nonempty columns left.
+    for (let c = 0; c < COLS; c++) {
+      const remaining = board.map(row => row[c]).filter(v => v != null);
+      const emptyCount = ROWS - remaining.length;
+      for (let r = 0; r < ROWS; r++) {
+        board[r][c] = r < emptyCount ? null : remaining[r - emptyCount];
+      }
+    }
+    const columns = [];
+    for (let c = 0; c < COLS; c++) {
+      const column = board.map(row => row[c]);
+      if (column.some(v => v != null)) columns.push(column);
+    }
+    while (columns.length < COLS) columns.push(Array(ROWS).fill(null));
+    board = Array.from({ length: ROWS }, (_, r) =>
+      Array.from({ length: COLS }, (_, c) => columns[c][r])
+    );
+
+    const left = countTiles();
+    if (left === 0) {
+      gameOver = true;
+      if (score >= 0) score *= 2;
+      messageEl.textContent = `Board cleared! Final score: ${score}. Start a new game?`;
+    } else {
+      messageEl.textContent = size === 1
+        ? "Single cleared: −100 points."
+        : `Nice! ${size} tiles cleared.`;
+    }
+    render();
+  }
+
+  function countTiles() {
+    return board.reduce((sum, row) =>
+      sum + row.filter(v => v != null).length, 0);
+  }
+
+  function render() {
+    boardEl.replaceChildren();
+    const selectedKeys = new Set(selected.map(([r, c]) => `${r},${c}`));
+
+    for (let r = 0; r < ROWS; r++) {
+      for (let c = 0; c < COLS; c++) {
+        const tile = document.createElement("button");
+        tile.type = "button";
+        tile.className = "tile";
+        tile.setAttribute("role", "gridcell");
+
+        const color = board[r][c];
+        if (color == null) {
+          tile.classList.add("empty");
+          tile.disabled = true;
+          tile.setAttribute("aria-label", "Empty space");
+        } else {
+          tile.style.background = COLORS[color];
+          tile.setAttribute("aria-label", `Row ${r + 1}, column ${c + 1}, color ${color + 1}`);
+          if (selectedKeys.has(`${r},${c}`)) tile.classList.add("selected");
+          tile.addEventListener("click", () => choose(r, c));
+        }
+        boardEl.append(tile);
+      }
+    }
+    scoreEl.textContent = score;
+    leftEl.textContent = countTiles();
+    bestEl.textContent = best;
+  }
+
+  document.querySelector("#newGame").addEventListener("click", newGame);
+  newGame();
+})();
+</script>
+</body>
+</html>
