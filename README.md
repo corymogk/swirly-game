@@ -34,14 +34,6 @@ These are the rules implemented in this project; they are not a claim to reprodu
 1. Download or clone this repository.
 2. Open `index.html` in a modern web browser.
 
-## Publish with GitHub Pages
-
-1. Add `index.html` to the top level of your GitHub repository and commit it to the `main` branch.
-2. Open the repository’s **Settings → Pages**.
-3. Under **Build and deployment**, select **Deploy from a branch**.
-4. Choose the `main` branch and the `/(root)` folder, then save.
-5. Once deployment finishes, open the site link shown in the Pages settings.
-
 ## Customize
 
 The tile symbols and colors are defined in the `TILES` array in `index.html`. The board size, level target, and move limit are set near the top of the script.
