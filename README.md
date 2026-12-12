@@ -20,6 +20,8 @@ Open the game in a browser, or publish it with GitHub Pages. No installation, bu
 
 **Level challenge** asks you to reach 1,200 points within 18 moves.
 
+Your personal best score is saved separately for each mode in this browser.
+
 The current prototype uses these scoring rules:
 
 - Groups of two or more: `group size × group size × 10` base points.

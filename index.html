@@ -88,7 +88,7 @@
     }
 
     .stat span { display: block; color: var(--muted); font-size: .7rem; }
-    .stat strong { font-size: 1.05rem; }
+    .stat strong { font-size: clamp(.78rem, 3.8vw, 1.05rem); white-space: nowrap; }
 
     #message {
       min-height: 2.8em;
@@ -215,6 +215,7 @@
   <section class="stats" aria-label="Game stats">
     <div class="stat"><span>Level</span><strong id="level">—</strong></div>
     <div class="stat"><span>Score</span><strong id="score">0</strong></div>
+    <div class="stat"><span id="bestLabel">Practice best</span><strong id="bestScore">0</strong></div>
     <div class="stat"><span>Tiles left</span><strong id="left">0</strong></div>
     <div class="stat"><span>Moves left</span><strong id="moves">—</strong></div>
   </section>
@@ -246,6 +247,7 @@
   const COLS = 8;
   const LEVEL_MOVES = 18;
   const POINTS_PER_LEVEL = 1200;
+  const BEST_SCORES_KEY = "colorCurrent.bestScores.v1";
 
   const TILES = [
     { name: "circle",   symbol: "●", color: "#ff7777" },
@@ -257,6 +259,8 @@
 
   const boardEl = document.querySelector("#board");
   const scoreEl = document.querySelector("#score");
+  const bestLabelEl = document.querySelector("#bestLabel");
+  const bestScoreEl = document.querySelector("#bestScore");
   const leftEl = document.querySelector("#left");
   const movesEl = document.querySelector("#moves");
   const levelEl = document.querySelector("#level");
@@ -268,6 +272,7 @@
   let board = [];
   let selected = [];
   let score = 0;
+  let bestScores = loadBestScores();
   let level = 1;
   let moves = LEVEL_MOVES;
   let gameOver = false;
@@ -276,6 +281,43 @@
 
   function targetForLevel() {
     return level * POINTS_PER_LEVEL;
+  }
+
+  function loadBestScores() {
+    try {
+      const saved = localStorage.getItem(BEST_SCORES_KEY);
+      if (!saved) return { practice: 0, level: 0 };
+
+      const parsed = JSON.parse(saved);
+      if (!parsed || typeof parsed !== "object" || Array.isArray(parsed)) {
+        return { practice: 0, level: 0 };
+      }
+
+      return {
+        practice: Number.isFinite(parsed.practice) && parsed.practice >= 0
+          ? parsed.practice
+          : 0,
+        level: Number.isFinite(parsed.level) && parsed.level >= 0
+          ? parsed.level
+          : 0
+      };
+    } catch (error) {
+      console.error("Could not load saved best scores.", error);
+      return { practice: 0, level: 0 };
+    }
+  }
+
+  function saveBestScore() {
+    const mode = modeEl.value;
+    if (score <= bestScores[mode]) return;
+
+    bestScores[mode] = score;
+    try {
+      localStorage.setItem(BEST_SCORES_KEY, JSON.stringify(bestScores));
+    } catch (error) {
+      console.error("Could not save the best score.", error);
+      messageEl.textContent = "Your best score could not be saved in this browser.";
+    }
   }
 
   function makeBoard() {
@@ -429,6 +471,7 @@
         : `${size} tiles cleared.`;
     }
 
+    saveBestScore();
     render();
   }
 
@@ -530,6 +573,8 @@
 
     levelEl.textContent = modeEl.value === "level" ? level : "—";
     scoreEl.textContent = score;
+    bestLabelEl.textContent = modeEl.value === "level" ? "Level best" : "Practice best";
+    bestScoreEl.textContent = bestScores[modeEl.value];
     leftEl.textContent = countTiles();
     movesEl.textContent = modeEl.value === "level" ? moves : "—";
   }
