@@ -110,6 +110,46 @@
 
     #nextLevel[hidden] { display: none; }
 
+    .break-reminder {
+      position: fixed;
+      z-index: 10;
+      inset: 0;
+      display: grid;
+      place-items: center;
+      padding: 20px;
+      background: #050816cc;
+    }
+
+    .break-reminder[hidden] { display: none; }
+
+    .break-reminder-card {
+      width: min(100%, 380px);
+      padding: 22px;
+      border: 1px solid #ffffff30;
+      border-radius: 18px;
+      background: var(--panel);
+      box-shadow: 0 24px 70px #0009;
+      text-align: center;
+    }
+
+    .break-reminder-card h2 {
+      margin: 0 0 8px;
+      font-size: 1.25rem;
+    }
+
+    .break-reminder-card p {
+      margin: 0 0 18px;
+      color: var(--muted);
+      font-size: 1.1rem;
+    }
+
+    #dismissBreak {
+      width: 100%;
+      border: 0;
+      color: #10251f;
+      background: var(--accent);
+    }
+
     #board {
       display: grid;
       grid-template-columns: repeat(8, 1fr);
@@ -194,6 +234,15 @@
   </style>
 </head>
 <body>
+<div class="break-reminder" id="breakReminder" role="dialog" aria-modal="true"
+     aria-labelledby="breakTitle" aria-describedby="breakTask" hidden>
+  <div class="break-reminder-card">
+    <h2 id="breakTitle">Time for a 5-game break!</h2>
+    <p id="breakTask"></p>
+    <button id="dismissBreak" type="button">I’ve done this — dismiss</button>
+  </div>
+</div>
+
 <main>
   <header>
     <div>
@@ -248,6 +297,13 @@
   const LEVEL_MOVES = 18;
   const POINTS_PER_LEVEL = 1200;
   const BEST_SCORES_KEY = "colorCurrent.bestScores.v1";
+  const GAMES_PLAYED_KEY = "colorCurrent.gamesPlayed.v1";
+  const GAMES_PER_BREAK = 5;
+  const BREAK_TASKS = [
+    "Write a letter to your politician",
+    "Get up and stretch",
+    "Hug someone"
+  ];
 
   const TILES = [
     { name: "circle",   symbol: "●", color: "#ff7777" },
@@ -268,6 +324,9 @@
   const modeEl = document.querySelector("#mode");
   const nextLevelButton = document.querySelector("#nextLevel");
   const soundToggle = document.querySelector("#soundToggle");
+  const breakReminder = document.querySelector("#breakReminder");
+  const breakTask = document.querySelector("#breakTask");
+  const dismissBreak = document.querySelector("#dismissBreak");
 
   let board = [];
   let selected = [];
@@ -278,6 +337,7 @@
   let gameOver = false;
   let soundEnabled = true;
   let audioContext = null;
+  let gamesPlayed = loadGamesPlayed();
 
   function targetForLevel() {
     return level * POINTS_PER_LEVEL;
@@ -317,6 +377,31 @@
     } catch (error) {
       console.error("Could not save the best score.", error);
       messageEl.textContent = "Your best score could not be saved in this browser.";
+    }
+  }
+
+  function loadGamesPlayed() {
+    try {
+      const saved = Number.parseInt(localStorage.getItem(GAMES_PLAYED_KEY) || "0", 10);
+      return Number.isFinite(saved) && saved >= 0 ? saved : 0;
+    } catch (error) {
+      console.error("Could not load the break reminder count.", error);
+      return 0;
+    }
+  }
+
+  function recordCompletedGame() {
+    gamesPlayed++;
+    try {
+      localStorage.setItem(GAMES_PLAYED_KEY, String(gamesPlayed));
+    } catch (error) {
+      console.error("Could not save the break reminder count.", error);
+    }
+
+    if (gamesPlayed % GAMES_PER_BREAK === 0) {
+      breakTask.textContent = BREAK_TASKS[Math.floor(Math.random() * BREAK_TASKS.length)];
+      breakReminder.hidden = false;
+      dismissBreak.focus();
     }
   }
 
@@ -450,17 +535,20 @@
 
     // Completing the point goal advances the challenge.
     if (modeEl.value === "level" && score >= targetForLevel()) {
+      recordCompletedGame();
       gameOver = true;
       messageEl.textContent = `Level ${level} complete! Score: ${score}.`;
       nextLevelButton.hidden = false;
       playWinSound();
     } else if (left === 0) {
+      recordCompletedGame();
       gameOver = true;
       score = Math.max(0, score) * 2;
       messageEl.textContent =
         `Board cleared! Your score, including the clear-board bonus: ${score}.`;
       playWinSound();
     } else if (modeEl.value === "level" && moves <= 0) {
+      recordCompletedGame();
       gameOver = true;
       messageEl.textContent =
         `No moves left. Score: ${score}; target: ${targetForLevel()}.`;
@@ -582,6 +670,10 @@
   document.querySelector("#newGame").addEventListener("click", newGame);
   nextLevelButton.addEventListener("click", startNextLevel);
   modeEl.addEventListener("change", newGame);
+
+  dismissBreak.addEventListener("click", () => {
+    breakReminder.hidden = true;
+  });
 
   soundToggle.addEventListener("click", () => {
     soundEnabled = !soundEnabled;
